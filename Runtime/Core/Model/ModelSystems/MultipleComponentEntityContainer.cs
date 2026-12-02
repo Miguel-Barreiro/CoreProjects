@@ -7,7 +7,7 @@ namespace Core.Model.ModelSystems
 	
 	public struct EntityComponentsHeader
 	{
-		public const int MAX_COMPONENTS = 10;
+		public const int MAX_COMPONENTS = 20;
 		
 		[MarshalAs(UnmanagedType.ByValArray, SizeConst=MAX_COMPONENTS)] public uint[] Indexes;
 		public uint Count;
