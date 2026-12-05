@@ -1,5 +1,6 @@
 #nullable enable
 
+using Core.Model;
 using Core.Utils;
 using FixedPointy;
 using UnityEngine;
@@ -19,6 +20,9 @@ namespace Core.VSEngine.Nodes.TestNodes
 
         [Node.Input(Node.ShowBackingValue.Never, Node.ConnectionType.Override, Node.TypeConstraint.Strict), SerializeField]
         private Fix value;
+
+        [Node.Input(Node.ShowBackingValue.Never, Node.ConnectionType.Override, Node.TypeConstraint.Strict), SerializeField]
+        private EntId DebugEntity;
 
         [Node.Input(Node.ShowBackingValue.Unconnected, Node.ConnectionType.Override, Node.TypeConstraint.Strict), SerializeField]
         [TextArea(3, 10)]
@@ -45,14 +49,20 @@ namespace Core.VSEngine.Nodes.TestNodes
                 return;
             }
 
+            EntId debugEntity = EntId.Invalid;
+            OperationResult<EntId> debugEntityResolved = Resolve<EntId>(nameof(DebugEntity));
+            if (debugEntityResolved.IsSuccess)
+                debugEntity = debugEntityResolved.Result;
+
+            
             OperationResult<string> stringValueResolved = Resolve<string>(nameof(valueString));
-            if (valueResolved.IsFailure)
+            if (stringValueResolved.IsFailure)
             {
                 Debug.Log($"VS: {Header}: value: {valueResolved},  stringValue (null)");    
                 return;
             }
 
-            Debug.Log($"VS: {Header}: value: {valueResolved},  stringValue ({stringValueResolved})");
+            Debug.Log($"VS: {Header}: value: {valueResolved}, entity({debugEntity}), stringValue ({stringValueResolved.Result})");
         }
     }
 }
