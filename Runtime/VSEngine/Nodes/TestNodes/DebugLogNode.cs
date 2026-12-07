@@ -58,11 +58,11 @@ namespace Core.VSEngine.Nodes.TestNodes
             OperationResult<string> stringValueResolved = Resolve<string>(nameof(valueString));
             if (stringValueResolved.IsFailure)
             {
-                Debug.Log($"VS: {Header}: value: {valueResolved},  stringValue (null)");    
+                Debug.Log($"VS: {Header}: value: {valueResolved.Result},  stringValue (null)");    
                 return;
             }
 
-            Debug.Log($"VS: {Header}: value: {valueResolved}, entity({debugEntity}), stringValue ({stringValueResolved.Result})");
+            Debug.Log($"VS: {Header}: value: {valueResolved.Result}, entity({debugEntity}), stringValue ({stringValueResolved.Result})");
         }
     }
 }
