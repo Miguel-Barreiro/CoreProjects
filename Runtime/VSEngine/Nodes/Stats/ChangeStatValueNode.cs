@@ -1,3 +1,4 @@
+using Core.Model;
 using Core.Utils;
 using FixedPointy;
 using UnityEngine;
@@ -18,6 +19,14 @@ namespace Core.VSEngine.Nodes.Stats
 		
 		protected override void Action()
 		{
+			OperationResult<EntId> ownerResolved = Resolve<EntId>(nameof(Owner));
+			if (ownerResolved.IsFailure)
+			{
+				Debug.LogError($"Failed to resolve Owner for ChangeStatValueNode({name}) in graph {graph.name}: {ownerResolved.Exception}");
+				return;
+			}
+			EntId ownerID = ownerResolved.Result;
+			
 			OperationResult<Fix> delta = Resolve<Fix>(nameof(DeltaValue));
 			if(delta.IsFailure)
 			{
@@ -26,22 +35,29 @@ namespace Core.VSEngine.Nodes.Stats
 			}
 
 			if(SetDepletedValue)
-				StatsSystem.ChangeDepletedValue(Owner, Stat, delta.Result);
+				StatsSystem.ChangeDepletedValue(ownerID, Stat, delta.Result);
 			else
 			{
-				Fix statValue = StatsSystem.GetStatValue(Owner, Stat);
-				StatsSystem.SetBaseValue(Owner, Stat, statValue + delta.Result);
+				Fix statValue = StatsSystem.GetStatValue(ownerID, Stat);
+				StatsSystem.SetBaseValue(ownerID, Stat, statValue + delta.Result);
 			}
 
 		}
 		public override OperationResult<object> GetValue(string portName)
 		{
+			OperationResult<EntId> ownerResolved = Resolve<EntId>(nameof(Owner));
+			if (ownerResolved.IsFailure)
+			{
+				return INVALID_EXECUTION_MESSAGE<object>($"Failed to resolve {nameof(Owner)} for ChangeStatValueNode({name})");
+			}
+			EntId ownerID = ownerResolved.Result;
+			
 			if (SetDepletedValue)
 			{
-				return SUCCESS_RETURN<object>(StatsSystem.GetStatDepletedValue(Owner, Stat));
+				return SUCCESS_RETURN<object>(StatsSystem.GetStatDepletedValue(ownerID, Stat));
 			} else
 			{
-				return SUCCESS_RETURN<object>(StatsSystem.GetStatValue(Owner, Stat));
+				return SUCCESS_RETURN<object>(StatsSystem.GetStatValue(ownerID, Stat));
 			}
 		}
 	}

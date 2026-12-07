@@ -18,10 +18,19 @@ namespace Core.VSEngine.Nodes.Stats
 		
 		protected override void Action()
 		{
+			OperationResult<EntId> ownerResolved = Resolve<EntId>(nameof(Owner));
+			if (ownerResolved.IsFailure)
+			{
+				Debug.LogError($"Failed to resolve Owner for SetStatValueNode({name}) in graph {graph.name}: {ownerResolved.Exception}");
+				return;
+			}
+
+			EntId ownerID = ownerResolved.Result;
+
 			if(SetDepletedValue)
-				StatsSystem.SetDepletedValue(Owner, Stat, NewValue);
+				StatsSystem.SetDepletedValue(ownerID, Stat, NewValue);
 			else
-				StatsSystem.SetBaseValue(Owner, Stat, NewValue);			
+				StatsSystem.SetBaseValue(ownerID, Stat, NewValue);
 		}
 		
 		public override OperationResult<object> GetValue(string portName)
@@ -40,5 +49,6 @@ namespace Core.VSEngine.Nodes.Stats
 		protected StatConfig Stat;
 		
 		[Inject] protected readonly StatsSystem StatsSystem = null!;
+		
 	}
 }

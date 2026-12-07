@@ -23,7 +23,17 @@ namespace Core.VSEngine.Nodes.Stats
 		
 		public override OperationResult<object> GetValue(string portName)
 		{
-			Fix statValue = Depleted ? StatsSystem.GetStatDepletedValue(Owner, Stat) : StatsSystem.GetStatValue(Owner, Stat);
+			OperationResult<EntId> ownerResolved = Resolve<EntId>(nameof(Owner));
+			if (ownerResolved.IsFailure)
+			{
+				return OperationResult<object>.Failure($"Failed to resolve Owner for GetStatValueNode {name} in graph {graph.name}: {ownerResolved.Exception}");
+			}
+
+
+			EntId ownerID = ownerResolved.Result;
+			Fix statValue = Depleted ? 
+								StatsSystem.GetStatDepletedValue(ownerID, Stat)
+								: StatsSystem.GetStatValue(ownerID, Stat);
 			return SUCCESS_RETURN<object>(statValue);
 		}
 	}
