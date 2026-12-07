@@ -59,6 +59,9 @@ namespace Core.VSEngine
         public override void OnBeforeSerialize()
         {
             BuildDynamicPorts();
+            
+            name = $"ON {selectedEventType.TypeName}";
+            
             base.OnBeforeSerialize();
         }
 #endif

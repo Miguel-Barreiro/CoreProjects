@@ -89,6 +89,9 @@ namespace Core.VSEngine.Nodes.Events
         public override void OnBeforeSerialize()
         {
             BuildDynamicPorts();
+
+            name = $"ON {selectedEventType.TypeName} (entity)";
+            
             base.OnBeforeSerialize();
         }
 #endif
