@@ -1,6 +1,8 @@
+using System;
 using Core.Utils;
 using FixedPointy;
 using UnityEngine;
+using UnityEngine.Serialization;
 using XNode;
 
 namespace Core.VSEngine.Nodes.Math
@@ -23,6 +25,9 @@ namespace Core.VSEngine.Nodes.Math
         private Fix Result;
         
         
+		[SerializeField] private bool CacheResult = false;
+        private const string CACHE_KEY = "NumberOperationNode_Cache";
+		
         public override OperationResult<object> GetValue(string portName)
         {
             return portName switch
@@ -32,8 +37,15 @@ namespace Core.VSEngine.Nodes.Math
             };
         }
 
+        
+        
         private OperationResult<object> Calculate()
         {
+            if (CacheResult && HasLocalVariable(CACHE_KEY))
+            {
+                return OperationResult<object>.Success(GetLocalVariable(CACHE_KEY));
+            }
+
             OperationResult<Fix> inputA = Resolve<Fix>(nameof(InputA)); 
             OperationResult<Fix> inputB = Resolve<Fix>(nameof(InputB));
             if(Check(inputA.IsFailure, "inputA is null"))
@@ -41,8 +53,8 @@ namespace Core.VSEngine.Nodes.Math
 
             if(Check(inputB.IsFailure, "inputB is null"))
                 return OperationResult<object>.Failure("inputB is null");
-            
-            return type switch
+
+            OperationResult<object> result = type switch
             {
                 MathOperation.Sum => OperationResult<object>.Success(inputA.Result + inputB.Result),
                 MathOperation.Multiplication => OperationResult<object>.Success(inputA.Result * inputB.Result),
@@ -50,6 +62,11 @@ namespace Core.VSEngine.Nodes.Math
                 MathOperation.Division => OperationResult<object>.Success(inputA.Result / inputB.Result),
                 MathOperation.Modulo => OperationResult<object>.Success(inputA.Result % inputB.Result),
             };
+            
+            if (CacheResult && result.IsSuccess)
+                SetLocalVariable(CACHE_KEY, result.Result);
+            
+            return result;
         }
         
         public enum MathOperation
