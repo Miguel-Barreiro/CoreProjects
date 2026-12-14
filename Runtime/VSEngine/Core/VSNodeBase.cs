@@ -128,6 +128,15 @@ namespace Core.VSEngine
             return condition;
         }
         
+        protected bool IsConnected(string portName)
+        {
+            NodePort? port = GetPort(portName);
+            if (port == null)
+                return false;
+
+            return port.IsConnected;
+        }
+        
         // TODO: we need to add a better way to see if a value exists or not ( currently is not working for non nullable types)
         protected OperationResult<T> Resolve<T>(string portName)
         {
@@ -142,7 +151,7 @@ namespace Core.VSEngine
                 return  OperationResult<T>.Success((T) resolvedValue.Result);
             }
         }
-
+        
         // protected bool ResolveMultiValue<T>(string portName, int index, out T? result)
         // {
         //     OperationResult<object> operationResult = ExecutionControl.ResolveMultiValue(portName, index, this);
